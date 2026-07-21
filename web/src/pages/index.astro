@@ -1,0 +1,91 @@
+---
+import ControlPanel from "../components/ControlPanel.astro";
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="Boids">
+  <main class="relative h-dvh w-dvw overflow-hidden bg-[var(--color-bg)]">
+    <canvas id="unity-canvas" class="absolute inset-0 h-full w-full" tabindex="-1"></canvas>
+
+    <div id="control-panel-root" class="absolute right-4 top-4 z-10">
+      <ControlPanel />
+    </div>
+
+    <div
+      id="unity-loading"
+      class="absolute inset-0 z-20 flex flex-col items-center justify-center gap-4 bg-[var(--color-bg)]"
+    >
+      <div class="h-1.5 w-64 overflow-hidden rounded-full bg-[var(--color-bg-elevated)]">
+        <div
+          id="unity-progress-fill"
+          class="h-full w-0 rounded-full bg-[var(--color-accent)] transition-[width] duration-150 ease-out"
+        >
+        </div>
+      </div>
+      <p class="text-sm text-[var(--color-text-muted)]">Loading simulation…</p>
+    </div>
+
+    <div
+      id="unity-missing"
+      class="absolute inset-0 z-20 hidden flex-col items-center justify-center gap-2 bg-[var(--color-bg)] px-6 text-center"
+    >
+      <p class="text-base font-medium text-[var(--color-text)]">Unity build not found</p>
+      <p class="max-w-sm text-sm text-[var(--color-text-muted)]">
+        Drop your WebGL export's <code>Build/</code> and <code>TemplateData/</code> folders into
+        <code>public/</code>, matching the build name in <code>.env</code>, then reload.
+      </p>
+    </div>
+
+    <div
+      id="unity-error"
+      class="absolute inset-0 z-20 hidden flex-col items-center justify-center gap-2 bg-[var(--color-bg)] px-6 text-center"
+    >
+      <p class="text-base font-medium text-[var(--color-danger)]">Failed to start the simulation</p>
+      <p id="unity-error-message" class="max-w-sm text-sm text-[var(--color-text-muted)]"></p>
+    </div>
+  </main>
+</Layout>
+
+<script>
+  import { preventCanvasGestures } from "../lib/unity/canvas";
+  import { loadUnity } from "../lib/unity/loader";
+
+  const canvas = document.getElementById("unity-canvas") as HTMLCanvasElement;
+  const loadingEl = document.getElementById("unity-loading") as HTMLDivElement;
+  const progressFill = document.getElementById("unity-progress-fill") as HTMLDivElement;
+  const missingEl = document.getElementById("unity-missing") as HTMLDivElement;
+  const errorEl = document.getElementById("unity-error") as HTMLDivElement;
+  const errorMessageEl = document.getElementById("unity-error-message") as HTMLParagraphElement;
+
+  preventCanvasGestures(canvas);
+
+  const buildName = import.meta.env.PUBLIC_UNITY_BUILD_NAME ?? "BoidsWeb";
+  const compression = import.meta.env.PUBLIC_UNITY_COMPRESSION ?? "disabled";
+
+  void loadUnity({
+    canvas,
+    buildName,
+    compression,
+    onStatus(status) {
+      switch (status.phase) {
+        case "loading":
+          progressFill.style.width = `${Math.round(status.progress * 100)}%`;
+          break;
+        case "ready":
+          loadingEl.classList.add("hidden");
+          break;
+        case "missing":
+          loadingEl.classList.add("hidden");
+          missingEl.classList.remove("hidden");
+          missingEl.classList.add("flex");
+          break;
+        case "error":
+          loadingEl.classList.add("hidden");
+          errorMessageEl.textContent = status.message;
+          errorEl.classList.remove("hidden");
+          errorEl.classList.add("flex");
+          break;
+      }
+    },
+  });
+</script>

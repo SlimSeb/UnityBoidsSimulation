@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+/*
+ * Dark-mode-first theming via CSS variables.
+ * :root holds the dark palette (the default). `.light` overrides it for
+ * users who explicitly opt into light mode. Nothing in component styles
+ * should hardcode a color — reach for one of these tokens instead.
+ */
+:root {
+  --color-bg: #0b0d0d;
+  --color-bg-elevated: #141717;
+  --color-bg-overlay: rgb(20 23 23 / 0.85);
+  --color-border: #262a2a;
+  --color-border-strong: #34393a;
+  --color-text: #e9edec;
+  --color-text-muted: #9aa4a2;
+  --color-accent: #2c8a83;
+  --color-accent-hover: #35a49b;
+  --color-accent-text: #eafaf8;
+  --color-danger: #d9695f;
+
+  --shadow-overlay: 0 8px 32px rgb(0 0 0 / 0.45);
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+
+  color-scheme: dark;
+}
+
+:root.light {
+  --color-bg: #f6f7f7;
+  --color-bg-elevated: #ffffff;
+  --color-bg-overlay: rgb(255 255 255 / 0.85);
+  --color-border: #e2e5e4;
+  --color-border-strong: #cbd0cf;
+  --color-text: #121514;
+  --color-text-muted: #5b6462;
+  --color-accent: #2c8a83;
+  --color-accent-hover: #24726c;
+  --color-accent-text: #ffffff;
+  --color-danger: #b8433a;
+
+  --shadow-overlay: 0 8px 32px rgb(0 0 0 / 0.12);
+
+  color-scheme: light;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+}
+
+* {
+  border-color: var(--color-border);
+}
+
+input[type="range"],
+input[type="checkbox"] {
+  accent-color: var(--color-accent);
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-elevated)] px-3 py-1.5 text-sm font-medium text-[var(--color-text)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent-hover)];
+  }
+
+  .btn-primary {
+    @apply border-transparent bg-[var(--color-accent)] text-[var(--color-accent-text)] hover:bg-[var(--color-accent-hover)] hover:text-[var(--color-accent-text)];
+  }
+
+  .field-input {
+    @apply w-full rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-bg-elevated)] px-2 py-1 text-sm text-[var(--color-text)];
+  }
+}

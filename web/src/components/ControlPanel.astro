@@ -1,0 +1,112 @@
+---
+import { paramControls, ruleControls } from "../lib/controls.config";
+---
+
+<section
+  id="control-panel"
+  class="w-72 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-overlay)] text-[var(--color-text)] shadow-[var(--shadow-overlay)] backdrop-blur"
+>
+  <header class="flex items-center justify-between border-b border-[var(--color-border)] px-4 py-3">
+    <h2 class="text-sm font-semibold tracking-wide">Boids</h2>
+    <button
+      id="panel-toggle"
+      type="button"
+      aria-expanded="true"
+      aria-controls="panel-body"
+      aria-label="Collapse panel"
+      class="rounded-[var(--radius-md)] p-1 text-[var(--color-text-muted)] transition-transform hover:text-[var(--color-text)]"
+    >
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M3 5.5L7 9.5L11 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+        ></path>
+      </svg>
+    </button>
+  </header>
+
+  <div id="panel-body" class="flex max-h-[80vh] flex-col gap-5 overflow-y-auto px-4 py-3 text-sm">
+    <div class="flex flex-col gap-2">
+      <h3 class="text-xs font-medium uppercase tracking-wide text-[var(--color-text-muted)]">Flock</h3>
+      <button id="reset-btn" type="button" class="btn">Reset</button>
+      <div class="flex items-center gap-2">
+        <input id="restart-count" type="number" min="1" max="5000" step="1" value="300" class="field-input w-20" />
+        <button id="restart-btn" type="button" class="btn btn-primary flex-1">Restart</button>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-3">
+      <h3 class="text-xs font-medium uppercase tracking-wide text-[var(--color-text-muted)]">Rules</h3>
+      {
+        ruleControls.map((rule) => (
+          <div class="flex flex-col gap-1.5" data-rule={rule.rule}>
+            <div class="flex items-center justify-between gap-2">
+              <label class="flex items-center gap-2">
+                <input type="checkbox" data-rule-enabled checked={rule.defaultEnabled} />
+                <span>{rule.label}</span>
+              </label>
+              <span class="tabular-nums text-xs text-[var(--color-text-muted)]" data-rule-weight-value>
+                {rule.defaultWeight.toFixed(1)}
+              </span>
+            </div>
+            <input
+              type="range"
+              data-rule-weight
+              min={rule.min}
+              max={rule.max}
+              step={rule.step}
+              value={rule.defaultWeight}
+              class="w-full"
+            />
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="flex flex-col gap-3">
+      <h3 class="text-xs font-medium uppercase tracking-wide text-[var(--color-text-muted)]">Parameters</h3>
+      {
+        paramControls.map((param) => (
+          <div class="flex flex-col gap-1.5" data-param={param.param}>
+            <div class="flex items-center justify-between gap-2">
+              <span>{param.label}</span>
+              <span class="tabular-nums text-xs text-[var(--color-text-muted)]" data-param-value>
+                {param.defaultValue}
+              </span>
+            </div>
+            <input
+              type="range"
+              data-param-input
+              min={param.min}
+              max={param.max}
+              step={param.step}
+              value={param.defaultValue}
+              class="w-full"
+            />
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <h3 class="text-xs font-medium uppercase tracking-wide text-[var(--color-text-muted)]">Bounds</h3>
+      <label class="flex items-center gap-2">
+        <input id="hard-bounds" type="checkbox" checked />
+        <span>Hard bounds</span>
+      </label>
+      <label class="flex items-center gap-2">
+        <input id="wrap-bounds" type="checkbox" />
+        <span>Wrap bounds</span>
+      </label>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <h3 class="text-xs font-medium uppercase tracking-wide text-[var(--color-text-muted)]">Camera</h3>
+      <button id="reset-view-btn" type="button" class="btn">Reset view</button>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initControlPanel } from "../lib/control-panel";
+
+  initControlPanel(document);
+</script>
