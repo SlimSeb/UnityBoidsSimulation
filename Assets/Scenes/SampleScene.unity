@@ -156,8 +156,8 @@ Camera:
   m_GameObject: {fileID: 330585543}
   m_Enabled: 1
   serializedVersion: 2
-  m_ClearFlags: 1
-  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
+  m_ClearFlags: 2
+  m_BackGroundColor: {r: 0.76862746, g: 0.76862746, b: 0.76862746, a: 0}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -269,6 +269,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 50b920a1a86ed4a6eaa94af14206224c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OrbitCamera
+  target: {fileID: 0}
+  distance: 40
+  minDistance: 5
+  maxDistance: 120
+  orbitSpeed: 4
+  zoomSpeed: 10
+  panSpeed: 0.5
+  minPitch: -85
+  maxPitch: 85
+  smoothing: 10
+  autoOrbit: 1
+  autoOrbitSpeed: 8
+  idleDelay: 3
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
@@ -443,7 +456,7 @@ MonoBehaviour:
   boidPrefab: {fileID: 5163920325729843196, guid: e35baa6abbc3d4cc99dd0d555bf9eae2, type: 3}
   boidContainer: {fileID: 625130545}
   boidCount: 100
-  boundsSize: {x: 30, y: 20, z: 30}
+  boundsSize: {x: 25, y: 25, z: 25}
   minSpeed: 2
   maxSpeed: 6
   maxSteerForce: 3

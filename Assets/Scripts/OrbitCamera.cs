@@ -108,14 +108,12 @@ public class OrbitCamera : MonoBehaviour
             Touch a = Input.GetTouch(0);
             Touch b = Input.GetTouch(1);
 
-            // Pinch → zoom
             Vector2 aPrev = a.position - a.deltaPosition;
             Vector2 bPrev = b.position - b.deltaPosition;
             float prevGap = (aPrev - bPrev).magnitude;
             float gap = (a.position - b.position).magnitude;
             targetDistance -= (gap - prevGap) * zoomSpeed * 0.01f;
 
-            // Two-finger drag → pan
             Vector2 avgDelta = (a.deltaPosition + b.deltaPosition) * 0.5f;
             Vector3 move = (-transform.right * avgDelta.x - transform.up * avgDelta.y) * (panSpeed * 0.02f * (curDistance * 0.05f));
             pivot += move;

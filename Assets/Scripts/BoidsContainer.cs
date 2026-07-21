@@ -3,19 +3,16 @@ using UnityEngine;
 
 public class BoidsContainer : MonoBehaviour
 {
-[Header("Setup")]
-    public GameObject boidPrefab;
+    [Header("Setup")] public GameObject boidPrefab;
     public Transform boidContainer;
     public int boidCount = 100;
-    public Vector3 boundsSize = new Vector3(30, 20, 30);
+    public Vector3 boundsSize = new Vector3(80, 50, 80);
 
-    [Header("Movement")]
-    public float minSpeed = 2f;
+    [Header("Movement")] public float minSpeed = 2f;
     public float maxSpeed = 6f;
     public float maxSteerForce = 3f;
 
-    [Header("Perception")]
-    public float perceptionRadius = 3f;
+    [Header("Perception")] public float perceptionRadius = 3f;
     public float avoidanceRadius = 1.5f;
 
     [System.Serializable]
@@ -25,11 +22,19 @@ public class BoidsContainer : MonoBehaviour
         public float weight = 1f;
     }
 
-    [Header("Rules")]
-    public Rule separation = new Rule { enabled = true, weight = 1.5f };
+    [Header("Rules")] public Rule separation = new Rule { enabled = true, weight = 1.5f };
     public Rule alignment = new Rule { enabled = true, weight = 1f };
     public Rule cohesion = new Rule { enabled = true, weight = 1f };
     public Rule boundsRule = new Rule { enabled = true, weight = 2f };
+    
+    [Header("Bounds Enforcement")]
+    public bool hardBounds = true;   // matches the panel's default-checked state
+    public bool wrapBounds = false;
+
+    public void SetHardBounds(string shouldBeEnabled) => hardBounds = ParseBool(shouldBeEnabled);
+    public void SetWrapBounds(string shouldBeEnabled) => wrapBounds = ParseBool(shouldBeEnabled);
+
+    static bool ParseBool(string s) => string.Equals(s, "true", System.StringComparison.OrdinalIgnoreCase);
 
     class Boid
     {
@@ -41,7 +46,10 @@ public class BoidsContainer : MonoBehaviour
     readonly List<Boid> boids = new();
     static BoidsContainer instance;
 
-    void Awake() { instance = this; }
+    void Awake()
+    {
+        instance = this;
+    }
 
     void Start()
     {
@@ -128,6 +136,24 @@ public class BoidsContainer : MonoBehaviour
                 speed = Mathf.Clamp(speed, minSpeed, maxSpeed);
                 b.velocity = dir * speed;
                 b.position += b.velocity * dt;
+                
+                Vector3 half = boundsSize * 0.5f;
+                if (wrapBounds)
+                {
+                    if (b.position.x > half.x) b.position.x = -half.x;
+                    else if (b.position.x < -half.x) b.position.x = half.x;
+                    if (b.position.y > half.y) b.position.y = -half.y;
+                    else if (b.position.y < -half.y) b.position.y = half.y;
+                    if (b.position.z > half.z) b.position.z = -half.z;
+                    else if (b.position.z < -half.z) b.position.z = half.z;
+                }
+                else if (hardBounds)
+                {
+                    b.position.x = Mathf.Clamp(b.position.x, -half.x, half.x);
+                    b.position.y = Mathf.Clamp(b.position.y, -half.y, half.y);
+                    b.position.z = Mathf.Clamp(b.position.z, -half.z, half.z);
+                }
+                
                 b.t.SetPositionAndRotation(b.position, Quaternion.LookRotation(dir));
             }
         }
@@ -153,7 +179,7 @@ public class BoidsContainer : MonoBehaviour
     }
 
     #region JS calls
-    
+
     public void SetRule(string ruleName, bool enabled, float weight)
     {
         Rule r = GetRule(ruleName);
@@ -211,6 +237,53 @@ public class BoidsContainer : MonoBehaviour
         var u = JsonUtility.FromJson<RuleUpdate>(json);
         SetRule(u.rule, u.enabled, u.weight);
     }
-    
+
+
+    [System.Serializable]
+    class ParamUpdate
+    {
+        public string param;
+        public float value;
+    }
+
+    public void SetParamJson(string json)
+    {
+        var u = JsonUtility.FromJson<ParamUpdate>(json);
+        SetParam(u.param, u.value);
+    }
+
+    public void RespawnInPlaceJs()
+    {
+        Vector3 half = boundsSize * 0.5f;
+        foreach (var b in boids)
+        {
+            b.position = new Vector3(
+                Random.Range(-half.x, half.x),
+                Random.Range(-half.y, half.y),
+                Random.Range(-half.z, half.z));
+            b.velocity = Random.onUnitSphere * ((minSpeed + maxSpeed) * 0.5f);
+            b.t.SetPositionAndRotation(b.position, Quaternion.LookRotation(b.velocity.normalized));
+        }
+    }
+
+    [System.Serializable]
+    class RestartUpdate
+    {
+        public int count;
+    }
+
+    public void RestartWithCountJson(string json)
+    {
+        var u = JsonUtility.FromJson<RestartUpdate>(json);
+
+        foreach (var b in boids)
+            Destroy(b.t.gameObject);
+        boids.Clear();
+
+        boidCount = u.count;
+        for (int i = 0; i < boidCount; i++)
+            SpawnBoid();
+    }
+
     #endregion
 }
