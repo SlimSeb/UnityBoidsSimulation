@@ -1,0 +1,84 @@
+# Single gitignore for the whole repo, covering both the unity/ project and
+# the web/ project. Prefixed patterns are anchored to that subproject's
+# directory; unprefixed patterns (tool/editor cruft) apply anywhere.
+
+# ===== unity/ (Unity 6000.5.3f1 project) =====
+unity/.utmp/
+unity/[Ll]ibrary/
+unity/[Tt]emp/
+unity/[Oo]bj/
+unity/[Bb]uild/
+unity/[Bb]uilds/
+unity/[Ll]ogs/
+unity/[Uu]ser[Ss]ettings/
+unity/[Mm]emoryCaptures/
+unity/[Rr]ecordings/
+unity/[Aa]ssets/Plugins/Editor/JetBrains*
+unity/ServerData
+unity/[Aa]ssets/StreamingAssets/aa*
+unity/[Aa]ssets/AddressableAssetsData/link.xml*
+unity/[Aa]ssets/Addressables_Temp*
+unity/[Aa]ssets/AddressableAssetsData/*/*.bin*
+unity/[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Flow/UnitOptions.db
+unity/[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Flow/UnitOptions.db.meta
+unity/[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Core/Property Providers
+unity/[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Core/Property Providers.meta
+unity/[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
+unity/[Aa]ssets/[Ss]ceneDependencyCache*
+unity/WebGLBuild
+unity/.idea
+
+# Unity/IDE tool cruft - matches anywhere in the tree
+*.blend1
+*.blend1.meta
+*.DotSettings.user
+.vs/
+.gradle/
+ExportedObj/
+.consulo/
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+mono_crash.*
+*.apk
+*.aab
+*.unitypackage
+*.unitypackage.meta
+*.app
+crashlytics-build.properties
+InitTestScene*.unity*
+
+# ===== web/ (Astro site) =====
+web/dist/
+web/.astro/
+web/node_modules/
+web/.env
+web/.env.production
+web/.wrangler/
+
+# Unity WebGL export - dropped in locally, not committed by default
+# (remove these lines if you want the build tracked in git/Pages)
+web/public/Build/*
+web/public/TemplateData/*
+!web/public/Build/.gitkeep
+!web/public/TemplateData/.gitkeep
+
+# ===== OS / editor (repo-wide) =====
+.DS_Store
+*.log
